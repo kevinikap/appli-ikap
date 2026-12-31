@@ -1,0 +1,814 @@
+{% load static %}
+{% load django_vite %}
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+    <title>Pricer</title>
+    <link rel="stylesheet" href="{% static 'css/produits.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        #pricer {
+            max-width: 1180px;
+            margin: 10px auto 60px;
+        }
+
+        #pricer .pr-note {
+            background: #f8fafd;
+            border: 1.5px solid #90caf9;
+            border-radius: 14px;
+            padding: 16px 22px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            color: #444;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            line-height: 1.6;
+        }
+
+        #pricer .pr-note i {
+            font-size: 20px;
+            color: #1976d2;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        #pricer .pr-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        #pricer .pr-colonne-form {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #pricer .pr-carte {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 28px 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        #pricer .pr-carte-emetteur {
+            width: 230px;
+            flex-shrink: 0;
+            padding: 24px 22px;
+        }
+
+        #pricer .pr-emetteur-titre {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1565d8;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #pricer .pr-emetteur-ligne {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 15px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        #pricer .pr-emetteur-ligne:last-child {
+            border-bottom: none;
+        }
+
+        #pricer .pr-emetteur-ligne input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #1565d8;
+            cursor: pointer;
+        }
+
+        #pricer .pr-ligne {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        #pricer .pr-label {
+            width: 260px;
+            flex-shrink: 0;
+            color: #1565d8;
+            font-weight: 700;
+            font-size: 15px;
+            padding-top: 10px;
+        }
+
+        #pricer .pr-champ {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #pricer input[type="text"],
+        #pricer input[type="number"],
+        #pricer input[type="date"],
+        #pricer select {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #dde3ec;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+            color: #222;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        #pricer input:focus,
+        #pricer select:focus {
+            outline: none;
+            border-color: #1565d8;
+        }
+
+        #pricer .pr-inline {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #pricer .pr-flex-date {
+            flex: 1;
+            min-width: 0;
+        }
+
+        #pricer .pr-inline input[type="number"] {
+            flex: 1;
+        }
+
+        #pricer .pr-suffixe {
+            font-size: 14px;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        #pricer .pr-radio-group {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        #pricer .pr-radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+        }
+
+        #pricer .pr-check-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #pricer .pr-check-row label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        #pricer .pr-check-row input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #1565d8;
+            cursor: pointer;
+        }
+
+        #pricer .pr-zone-reveal {
+            display: none;
+            margin-top: 12px;
+            padding: 14px 16px;
+            background: #f7f9fc;
+            border-radius: 10px;
+            border: 1px solid #e6eaf0;
+        }
+
+        #pricer .pr-zone-reveal.visible {
+            display: block;
+        }
+
+        #pricer .pr-checks-cote {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        #pricer .pr-checks-cote>div {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        #pricer .pr-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+        }
+
+        #pricer .pr-btn {
+            background: #1565d8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 13px 34px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #pricer .pr-btn:hover {
+            background: #0d47a1;
+        }
+
+        #pricer .pr-btn.pr-btn-secondaire {
+            background: #1a3a6b;
+        }
+
+        #pricer .pr-btn.pr-btn-secondaire:hover {
+            background: #102848;
+        }
+
+        #pricer .pr-resultat {
+            display: none;
+            margin-top: 26px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 22px 28px;
+        }
+
+        #pricer .pr-resultat.visible {
+            display: block;
+        }
+
+        #pricer .pr-resultat table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        #pricer .pr-resultat td,
+        #pricer .pr-resultat th {
+            padding: 7px 10px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+
+
+        #pricer .pr-resultat td:first-child {
+            color: #666;
+            /*width: 45%;
+        }
+
+        #pricer .pr-resultat td:last-child {
+            color: #1a3a6b;
+            font-weight: 600;*/
+        }
+
+        /* ---- Descriptif : tableau façon termsheet (bandeau bleu / cellule blanche) ---- */
+        #pricer .pr-descriptif-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        #pricer .pr-descriptif-table td {
+            padding: 13px 18px;
+            vertical-align: top;
+        }
+
+        #pricer .pr-descriptif-table td.pr-d-label {
+            background: #1a3a6b;
+            color: white;
+            font-weight: 700;
+            width: 40%;
+            border: 1px solid white;
+        }
+
+        #pricer .pr-descriptif-table td.pr-d-valeur {
+            background: white;
+            color: #222;
+            border: 1px solid #e0e0e0;
+        }
+
+
+        #pricer input.pr-champ-resolu {
+            background: #eef1f6;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        #pricer .pr-emetteur-ligne.pr-emetteur-inactif {
+            color: #aaa;
+            cursor: not-allowed;
+        }
+
+        #pricer .pr-emetteur-ligne.pr-emetteur-inactif input {
+            cursor: not-allowed;
+        }
+
+        #pricer .pr-emetteur-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: #b26a00;
+            background: #fff3e0;
+            border-radius: 6px;
+            padding: 2px 7px;
+            margin-left: 4px;
+        }
+
+        #pricer .pr-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #pricer .pr-spin {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: pr-spin 0.8s linear infinite;
+            display: inline-block;
+        }
+
+        @keyframes pr-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #pricer .pr-erreur {
+            background: #fdecea;
+            border: 1px solid #f5c2c0;
+            color: #a32a2a;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        #pricer .pr-resultat-valeur-nombre {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0d47a1;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        #pricer .date-supp-ligne {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        #pricer .date-supp-ligne input[type="text"] {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+        }
+
+        #pricer .btn-suppr-date {
+            flex: 0 0 auto;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #b42318;
+            padding: 6px 8px;
+        }
+
+        #pricer .btn-suppr-date:hover {
+            background: #fee4e2;
+            border-radius: 4px;
+        }
+    </style>
+    {% vite_hmr_client %}
+    {% vite_asset 'src/pricer.js' %}
+    <script>
+        window.DJANGO_URLS = {
+            requeteDevis: "{% url 'requete_devis' %}",
+            pricerDevis: "{% url 'pricer_devis' %}",
+            jourOeuvre: "{% url 'jour_oeuvre' %}"
+        };
+        window.CSRF_TOKEN = "{{ csrf_token }}";
+    </script>
+</head>
+
+<body>
+
+    {% include 'outils/_navbar_outils.html' %}
+
+    <div class="page-content">
+        <div id="pricer">
+
+            <div class="pr-note">
+                <i class="ti ti-info-circle" aria-hidden="true"></i>
+                <div>
+                    Le bouton <b>Pricer</b> interroge l'API des banques pour calculer le paramètre choisi
+                    ci-dessous laissé vide (coupon, barrière de remboursement anticipé, barrière de protection de
+                    capital, upfront). L'API de <b>Citi</b> n'est pas encore
+                    disponible. En ce moment <b>Santander</b> ne peut résoudre ni la barrière de
+                    remboursement anticipé ni la barrière de proteccion de capital.
+                    Le bouton <b>Descriptif</b> génère un récapitulatif du produit à partir des
+                    paramètres saisis. <b>Airbag</b> et <b>Running</b> ne sont pas encore raccordés à l'API
+                    de Santander. <b>Running</b> n'est pas encore raccordé à SG. La seule API qui permet de choisir la
+                    base des running fees est celle de Goldman Sachs.
+                </div>
+            </div>
+
+
+            <div class="pr-layout">
+                <div class="pr-colonne-form">
+                    <div class="pr-carte">
+                        <form id="pr-form" onsubmit="return false;">
+
+                            <!-- Type de produit -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-category"></i> Type de produit</div>
+                                <div class="pr-champ">
+                                    <div class="pr-radio-group">
+                                        <label><input type="radio" name="pr-type" value="Athéna" checked> Athéna</label>
+                                        <label><input type="radio" name="pr-type" value="Phoenix mémoire"> Phoenix
+                                            mémoire</label>
+                                        <label><input type="radio" name="pr-type" value="Autre"> Autre</label>
+                                    </div>
+                                    <div class="pr-zone-reveal" id="pr-zone-type-autre">
+                                        <select id="pr-type-autre">
+                                            <option value="Phoenix">Phoenix</option>
+                                            <option value="Note Taux Fixe">Note Taux Fixe</option>
+                                            <option value="Autocall Taux">Autocall Taux</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Maturité -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-calendar-time"></i> Maturité</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-maturite" step="1" min="0" placeholder="0">
+                                        <div class="pr-radio-group" style="padding-top:0;">
+                                            <label><input type="radio" name="pr-maturite-unite" value="Y" checked>
+                                                Années</label>
+                                            <label><input type="radio" name="pr-maturite-unite" value="M"> Mois</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sous-jacent -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-chart-candle"></i> Sous-jacent</div>
+                                <div class="pr-champ">
+                                    <input type="text" id="pr-sous-jacent" placeholder="Nom du sous-jacent">
+                                </div>
+                            </div>
+
+                            <!-- Coupon -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-percentage"></i> Coupon</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-coupon" step="0.01" placeholder="0,00">
+                                        <span class="pr-suffixe">% par an</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fréquence de remboursement anticipé -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-refresh"></i> Fréquence de remboursement anticipé
+                                </div>
+                                <div class="pr-champ">
+                                    <select id="pr-frequence">
+                                        <option value="Mensuelle">Mensuelle</option>
+                                        <option value="Bimestrielle">Bimestrielle</option>
+                                        <option value="Trimestrielle">Trimestrielle</option>
+                                        <option value="Semestrielle">Semestrielle</option>
+                                        <option value="Annuelle">Annuelle</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Rappel -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-arrow-bar-to-down"></i> Premier rappel dans :
+                                </div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-rappel" step="1" placeholder="0">
+                                        <div class="pr-radio-group" style="padding-top:0;">
+                                            <label><input type="radio" name="pr-rappel-unite" value="Y" checked>
+                                                Années</label>
+                                            <label><input type="radio" name="pr-rappel-unite" value="M"> Mois</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Barrière de remboursement anticipé -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-arrow-bar-to-down"></i> Barrière de remboursement
+                                    anticipé</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-barriere-remboursement" step="0.01"
+                                            placeholder="0,00">
+                                        <span class="pr-suffixe">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Barrière de coupon -->
+                            <div class="pr-ligne" style="display: none;">
+                                <div class="pr-label"><i class="ti ti-arrow-bar-to-down"></i> Barrière de coupon</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-barriere-coupon" step="0.01" placeholder="0,00">
+                                        <span class="pr-suffixe">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dégressivité / Airbag -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-adjustments"></i> Options de barrière</div>
+                                <div class="pr-champ">
+                                    <div class="pr-checks-cote">
+                                        <div>
+                                            <div class="pr-check-row">
+                                                <label><input type="checkbox" id="pr-check-degressivite">
+                                                    Dégressivité</label>
+                                            </div>
+                                            <div class="pr-zone-reveal" id="pr-zone-degressivite">
+                                                <input type="number" id="pr-degressivite" step="0.01"
+                                                    placeholder="Valeur de dégressivité">
+                                            </div>
+                                            <div class="pr-zone-reveal" id="pr-zone-moindre-barriere-rembamb">
+                                                <input type="number" id="pr-moindre-barriere-rembamb" step="0.01"
+                                                    placeholder="Limite barrière de remboursement anticipé">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="pr-check-row">
+                                                <label><input type="checkbox" id="pr-check-airbag"> Airbag</label>
+                                            </div>
+                                            <div class="pr-zone-reveal" id="pr-zone-airbag">
+                                                <input type="number" id="pr-airbag" step="0.01"
+                                                    placeholder="Valeur d'airbag">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Barrière de protection -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-shield-check"></i> Barrière de protection</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-barriere-protection" step="0.01" placeholder="0,00">
+                                        <span class="pr-suffixe">%</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Type de strike -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-refresh"></i> Type de strike
+                                </div>
+                                <div class="pr-champ">
+                                    <select id="pr-type-strike">
+                                        <option value="Strike forward">Strike forward</option>
+                                        <option value="Asian strike">Asian strike</option>
+                                        <option value="Best strike">Best strike</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Date de constatation principale-->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-calendar-event"></i> Date de strike</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="text" id="pr-date-fixation" class="pr-flex-date"
+                                            placeholder="jj-mm-aaaa">
+
+                                        <label
+                                            style="display:flex; align-items:center; gap:7px; white-space:nowrap; cursor:pointer; font-weight:600; color:#333; font-size:14px;">
+                                            <input type="checkbox" id="pr-check-emission"
+                                                style="width:16px; height:16px; accent-color:#1565d8; cursor:pointer;">
+                                            Date d'émission
+                                        </label>
+
+                                        <!-- Masqué tant que la case n'est pas cochée -->
+                                        <div id="pr-zone-emission" class="pr-flex-date" style="display:none;">
+                                            <input type="text" id="pr-date-emission" placeholder="jj-mm-aaaa">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pr-ligne" id="zone-dates-supplementaires" style="display: none;">
+                                <div class="pr-label"><i class="ti ti-calendar-plus"></i> Dates de strike
+                                    additionnelles</div>
+                                <div class="pr-champ">
+                                    <!-- Conteneur où viendront s'ajouter les nouveaux calendriers -->
+                                    <div id="liste-dates-supp"></div>
+
+                                    <!-- Le bouton pour ajouter une date -->
+                                    <button type="button" id="btn-ajouter-date" class="btn-action"
+                                        style="margin-top: 8px;">
+                                        <i class="ti ti-plus"></i> Ajouter une date de constatation
+                                    </button>
+                                </div>
+                            </div>
+
+                            <template id="tpl-date-supp">
+                                <div class="date-supp-ligne">
+                                    <input type="text" class="input-date-supp" name="dates_supplementaires"
+                                        placeholder="jj-mm-aaaa">
+                                    <button type="button" class="btn-suppr-date" title="Supprimer cette date">
+                                        <i class="ti ti-trash"></i>
+                                    </button>
+                                </div>
+                            </template>
+
+                            <!-- Devise -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-currency"></i> Devise</div>
+                                <div class="pr-champ">
+                                    <select id="pr-devise">
+                                        <option value="EUR">EUR</option>
+                                        <option value="USD">USD</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Nominal -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-currency-euro"></i> Nominal</div>
+                                <div class="pr-champ">
+                                    <input type="text" id="pr-nominal" inputmode="numeric" placeholder="0"
+                                        value="1 000 000">
+                                </div>
+                            </div>
+
+                            <!-- Upfront -->
+                            <div class="pr-ligne">
+                                <div class="pr-label"><i class="ti ti-cash"></i> Upfront (%)</div>
+                                <div class="pr-champ">
+                                    <div class="pr-inline">
+                                        <input type="number" id="pr-upfront" step="0.01" placeholder="0,00">
+                                        <label
+                                            style="display:flex; align-items:center; gap:7px; white-space:nowrap; cursor:pointer; font-weight:600; color:#333; font-size:14px;">
+                                            <input type="checkbox" id="pr-check-running"
+                                                style="width:16px; height:16px; accent-color:#1565d8; cursor:pointer;">
+                                            Running (%)
+                                        </label>
+                                    </div>
+                                    <div class="pr-zone-reveal" id="pr-zone-running">
+                                        <div class="pr-ligne" style="margin-bottom:0;">
+                                            <div class="pr-label" style="width:140px; padding-top:0;">Montant</div>
+                                            <div class="pr-champ">
+                                                <input type="number" id="pr-running-montant" step="0.01"
+                                                    placeholder="0,00">
+                                            </div>
+                                        </div>
+                                        <div class="pr-radio-group" style="padding-top:0; margin-top:10px;">
+                                            <label><input type="radio" name="pr-running-base" value="NAV" checked> Sur
+                                                NAV</label>
+                                            <label><input type="radio" name="pr-running-base" value="Nominal"> Sur
+                                                Nominal</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+
+                <div class="pr-carte pr-carte-emetteur">
+                    <div class="pr-emetteur-titre"><i class="ti ti-building-bank"></i> Émetteur</div>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="Goldman Sachs" checked> Goldman Sachs
+                    </label>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="BNP" checked> BNP
+                    </label>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="SG" checked> SG
+                    </label>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="Santander" checked> Santander
+                    </label>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="BBVA" checked> BBVA
+                    </label>
+                    <label class="pr-emetteur-ligne">
+                        <input type="checkbox" name="pr-emetteur" value="Citi" checked> Citi
+                    </label>
+                </div>
+            </div>
+
+            <div class="pr-actions">
+                <button type="button" class="pr-btn" id="pr-btn-pricer">
+                    <i class="ti ti-calculator"></i> <span id="pr-btn-pricer-label">Pricer</span>
+                </button>
+                <button type="button" class="pr-btn pr-btn-secondaire" id="pr-btn-descriptif">
+                    <i class="ti ti-file-description"></i> Descriptif
+                </button>
+            </div>
+
+            <div class="pr-resultat" id="pr-resultat-pricer">
+                <div style="font-size:15px; font-weight:700; color:#1a3a6b; margin-bottom:14px; display:flex; align-items:center; gap:8px;"
+                    id="pr-titre-table">
+                    <i class="ti ti-clipboard-list" style="font-size:18px;"></i>
+                    Appel APIs, à résoudre : <span id="valeur-a-resoudre"></span>
+                </div>
+                <div id="pr-resultat-erreur"></div>
+                <div id="pr-resultat-valeur"></div>
+                <table id="pr-resultat-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Banque</th>
+                            <th>Résultat</th>
+                            <th>Lien du devis</th>
+                            <th>Lien du solving</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pr-resultat-body"></tbody>
+                </table>
+                <!--
+                <table id="pr-resultat-id-table">
+                    <div
+                        style="font-size:15px; font-weight:700; color:#1a3a6b; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                        <i style="font-size:18px;"></i>
+                        Emetteurs et ID des contrats :
+                    </div>
+                </table>
+                <table id="pr-resultat-table">
+                    <div
+                        style="font-size:15px; font-weight:700; color:#1a3a6b; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                        <i style="font-size:18px;"></i>
+                        Emetteurs et valeurs résolues :
+                    </div>
+                </table>
+                <div style="font-size:12px; color:#999; margin-top:12px;">
+                    Dégressivité et Airbag ne sont
+                    pas encore transmis à l'API (valeurs par défaut Goldman Sachs utilisées).
+                </div>
+                -->
+            </div>
+
+            <div class="pr-resultat" id="pr-resultat-descriptif">
+                <div
+                    style="font-size:15px; font-weight:700; color:#1a3a6b; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+                    <i class="ti ti-file-description" style="font-size:18px;"></i>
+                    Descriptif
+                </div>
+                <table class="pr-descriptif-table" id="pr-descriptif-table"></table>
+                <div style="font-size:12px; color:#999; margin-top:12px;">
+                    Récapitulatif généré à partir des paramètres saisis ci-dessus.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+</body>
+
+</html>
